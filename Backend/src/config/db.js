@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 
+global.crypto = crypto;
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
