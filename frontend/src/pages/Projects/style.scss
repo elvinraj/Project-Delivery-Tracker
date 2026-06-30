@@ -1,0 +1,13 @@
+@use "../../assets/scss/variables" as *;
+// @import "../../assets/scss/variables.scss";
+.btnContainerClassName {
+  display: flex !important;
+  justify-content: end !important;
+  .btnClassName {
+    // color: red;
+    background-color: $btn-primary !important;
+  }
+}
+.classNameTr {
+  // background-color: rgba(211, 47, 47, 0.08);
+}
