@@ -1,14 +1,7 @@
 import * as React from "react";
-import Tabs from "@mui/material/Tabs";
-import Tab from "@mui/material/Tab";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import CustomBoard from "../CustonBoard.tsx/index.tsx";
-import {
-  GET_PROJECTS,
-  //   GET_PROJECT_BY_ID,
-} from "../../graphQL/projectQueries.ts";
+import { Tabs, Tab, Typography, Box, Paper } from "@mui/material";
 import { useQuery } from "@apollo/client/react";
+import { GET_PROJECTS } from "../../graphQL/projectQueries";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -16,80 +9,127 @@ interface TabPanelProps {
   value: number;
 }
 
-function TabPanel(props: TabPanelProps) {
-  const { children, value, index, ...other } = props;
-
+function TabPanel({ children, value, index }: TabPanelProps) {
   return (
-    <div
+    <Box
       role="tabpanel"
       hidden={value !== index}
-      id={`vertical-tabpanel-${index}`}
-      aria-labelledby={`vertical-tab-${index}`}
-      {...other}
+      sx={{
+        height: "100%",
+        overflow: "auto",
+      }}
     >
-      {value === index && (
-        <Box sx={{ p: 3 }}>
-          <Typography>{children}</Typography>
-        </Box>
-      )}
-    </div>
+      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+    </Box>
   );
 }
 
-function a11yProps(index: number) {
-  return {
-    id: `vertical-tab-${index}`,
-    "aria-controls": `vertical-tabpanel-${index}`,
-  };
-}
-
 export default function CustomTab() {
-  const [value, setValue] = React.useState(0);
+  /* =========================
+     🔥 PERSIST TAB STATE
+  ========================= */
+  const [value, setValue] = React.useState(() => {
+    const saved = localStorage.getItem("activeProjectTab");
+    return saved ? Number(saved) : 0;
+  });
 
-  const { loading, error, data, refetch } = useQuery<any>(GET_PROJECTS);
-  //   const {
-  //     loading: projectLoading,
-  //     error: projectError,
-  //     data: projectData,
-  //   } = useQuery<any>(GET_PROJECT_BY_ID);
+  const { loading, error, data } = useQuery<any>(GET_PROJECTS);
+
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
+    localStorage.setItem("activeProjectTab", newValue.toString());
   };
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error</p>;
-  console.log(data, "projectData");
-  console.log(value, "value");
-  return (
-    <Box sx={{ display: "flex" }}>
-      <Tabs
-        orientation="vertical"
-        variant="scrollable"
-        value={value}
-        onChange={handleChange}
-        sx={{ borderRight: 1, borderColor: "divider", minWidth: 220 }}
-      >
-        {data?.projects.map((item: any, index: number) => {
-          return (
-            <Tab
-              key={item.id}
-              label={item.name}
-              value={index}
-              {...a11yProps(index)}
-            />
-          );
-        })}
-      </Tabs>
+  if (error) return <p>Error loading projects</p>;
 
-      <Box sx={{ flex: 1, p: 2 }}>
-        {data?.projects.map((item: any, index: number) => {
-          return (
-            <TabPanel key={item.id} value={value} index={index}>
-              <Typography variant="h5">{item.name}</Typography>
-              <Typography>ID: {item.id}</Typography>
-            </TabPanel>
-          );
-        })}
+  return (
+    <Box sx={{ display: "flex", height: "100vh" }}>
+      {/* =========================
+          🔥 LEFT TABS PANEL
+      ========================= */}
+      <Paper
+        elevation={3}
+        sx={{
+          minWidth: 260,
+          background: "#0f172a",
+          color: "white",
+          borderRight: "1px solid #1e293b",
+        }}
+      >
+        <Tabs
+          orientation="vertical"
+          value={value}
+          onChange={handleChange}
+          variant="scrollable"
+          sx={{
+            "& .MuiTabs-indicator": {
+              display: "none",
+            },
+          }}
+        >
+          {data?.projects.map((item: any, index: number) => {
+            const isActive = value === index;
+
+            return (
+              <Tab
+                key={item.id}
+                label={item.name}
+                value={index}
+                sx={{
+                  alignItems: "flex-start",
+                  textAlign: "left",
+                  px: 2,
+                  py: 1.5,
+                  textTransform: "none",
+                  fontSize: 14,
+                  color: "#cbd5e1",
+                  transition: "all 0.25s ease",
+
+                  /* 🔥 ACTIVE TAB */
+                  ...(isActive && {
+                    background: "linear-gradient(90deg, #3b82f6, #06b6d4)",
+                    color: "#fff",
+                    borderRadius: "8px",
+                    margin: "4px",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                  }),
+
+                  "&:hover": {
+                    backgroundColor: "#1e293b",
+                    transform: "translateX(4px)",
+                  },
+                }}
+              />
+            );
+          })}
+        </Tabs>
+      </Paper>
+
+      {/* =========================
+          🔥 RIGHT CONTENT PANEL
+      ========================= */}
+      <Box
+        sx={{
+          flex: 1,
+          background: "#f8fafc",
+          overflow: "hidden",
+        }}
+      >
+        {data?.projects.map((item: any, index: number) => (
+          <TabPanel key={item.id} value={value} index={index}>
+            <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
+              {item.name}
+            </Typography>
+
+            <Typography color="text.secondary">
+              Project ID: {item.id}
+            </Typography>
+
+            {/* 🔥 PLACE YOUR BOARD HERE */}
+            {/* <CustomBoard project={item} /> */}
+          </TabPanel>
+        ))}
       </Box>
     </Box>
   );

@@ -1,27 +1,55 @@
-import * as React from "react";
-import {
-  GET_PROJECTS,
-  // GET_PROJECT_BY_ID,
-} from "../../graphQL/projectQueries.ts";
+import KanbanBoard from "./KanbanBoard";
+import type { Project } from "./types";
+import ProjectTabs from "./ProjectTab";
+import { useState, useEffect } from "react";
+import { Box, CircularProgress } from "@mui/material";
+
 import { useQuery } from "@apollo/client/react";
-import CustomTab from "../../components/CustomTab/index.tsx";
+import { GET_PROJECTS } from "../../graphQL/projectQueries";
 
-const ProjectDetail = () => {
-  const [value, setValue] = React.useState(0);
-  const { loading, error, data, refetch } = useQuery<any>(GET_PROJECTS);
+const ProjectDetails = () => {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  };
+  // ✅ Set first project when data loads
+  const { data, loading, error } = useQuery(GET_PROJECTS);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error</p>;
-  console.log(data, "data");
+  useEffect(() => {
+    if (data?.projects?.length > 0 && !selectedProject) {
+      setSelectedProject(data.projects[0]);
+    }
+  }, [data, selectedProject]);
+
+  if (loading)
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh", // 🔥 full screen height
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  if (error) return <p>Error loading projects</p>;
+
   return (
-    <div>
-      <CustomTab />
-    </div>
+    <Box sx={{ display: "flex", height: "100vh" }}>
+      {/* 🔥 TOP TABS */}
+      <ProjectTabs
+        projects={data.projects}
+        selectedProjectId={selectedProject?.id || ""}
+        onSelect={setSelectedProject}
+      />
+      {/* 🔥 KANBAN BOARD */}
+      <Box sx={{ flexGrow: 1, overflow: "hidden" }}>
+        {selectedProject?.stages && (
+          <KanbanBoard project={selectedProject} key={selectedProject?.id} />
+        )}
+      </Box>
+    </Box>
   );
 };
 
-export default ProjectDetail;
+export default ProjectDetails;

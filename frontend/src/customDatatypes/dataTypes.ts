@@ -40,6 +40,7 @@ export type StatsCarsValueProps = {};
 export type ButtonsProps = {
   name?: string;
   onClick: (params?: any) => void;
+  onEdit: (params?: any) => void;
   className?: string;
   value?: string;
   children?: string | React.ReactNode;

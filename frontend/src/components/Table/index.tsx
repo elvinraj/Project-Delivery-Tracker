@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Box,
   Chip,
+  IconButton,
   LinearProgress,
   Paper,
   Table,
@@ -12,7 +13,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-
+import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
+import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
 type Project = {
   id: string;
   name: string;
@@ -20,7 +22,8 @@ type Project = {
   openRisks: number;
   currentStage: string;
   overdueDeliverables?: number;
-  CustomerName?: string;
+
+  customerName?: string;
   classNameTr?: string;
 };
 
@@ -29,6 +32,11 @@ type Props = {
   // projects: Project[];
   projects: any;
   classNameTr: string;
+  showIcon: boolean;
+  onDelete: any;
+  onEdit: any;
+  showCustomer: boolean;
+  showCurrentStage: boolean;
 };
 
 const getProgressColor = (value: number): "success" | "warning" | "error" => {
@@ -41,6 +49,12 @@ const ProjectsTable: React.FC<Props> = ({
   tableHeading,
   projects,
   classNameTr,
+  showIcon,
+  onEdit,
+  onDelete,
+  showCustomer,
+  showCurrentStage,
+  // setDisplayIcons,
 }) => {
   const getStatus = (project: Project) => {
     const isAtRisk =
@@ -49,6 +63,7 @@ const ProjectsTable: React.FC<Props> = ({
     return isAtRisk ? "At Risk" : "Healthy";
   };
 
+  // const [displayIcons, setDisplayIcons] = React.useState(true);
   return (
     <TableContainer component={Paper} sx={{ mt: 4 }}>
       <Table>
@@ -62,22 +77,6 @@ const ProjectsTable: React.FC<Props> = ({
                 </TableCell>
               );
             })}
-            {/* //Project  Headings */}
-            {/* <TableCell>
-              <strong>Project</strong>
-            </TableCell>
-            <TableCell>
-              <strong>Progress</strong>
-            </TableCell>
-            <TableCell>
-              <strong>Open Risks</strong>
-            </TableCell>
-            <TableCell>
-              <strong>Current Stage</strong>
-            </TableCell>
-            <TableCell>
-              <strong>Status</strong>
-            </TableCell> */}
           </TableRow>
         </TableHead>
 
@@ -102,23 +101,33 @@ const ProjectsTable: React.FC<Props> = ({
                 </TableCell>
 
                 {/* Progress */}
-                <TableCell>
-                  {project.progress && (
-                    <LinearProgress
-                      variant="determinate"
-                      value={project.progress || project.CustomerName}
-                      color={getProgressColor(
-                        project.progress || project.CustomerName,
-                      )}
-                    />
-                  )}
-                  <Box sx={{ width: "100%" }}>
-                    <Typography variant="caption">
-                      {project.progress || project.CustomerName}
-                    </Typography>
-                  </Box>
-                </TableCell>
 
+                {showCustomer ? (
+                  <TableCell>
+                    <Box sx={{ width: "100%" }}>
+                      <Typography variant="caption">
+                        {project.customerName}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                ) : (
+                  <TableCell>
+                    {project.progress < 0 ? (
+                      ""
+                    ) : (
+                      <LinearProgress
+                        variant="determinate"
+                        value={project.progress}
+                        color={getProgressColor(project.progress)}
+                      />
+                    )}
+                    <Box sx={{ width: "100%" }}>
+                      <Typography variant="caption">
+                        {project.progress}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                )}
                 {/* Open Risks */}
                 <TableCell>
                   {project.openRisks ? (
@@ -135,12 +144,20 @@ const ProjectsTable: React.FC<Props> = ({
                 </TableCell>
 
                 {/* Current Stage */}
-                <TableCell>
-                  <Typography variant="caption">
-                    {project.currentStage || project.startDate}
-                  </Typography>
-                </TableCell>
 
+                {showCurrentStage ? (
+                  <TableCell>
+                    <Typography variant="caption">
+                      {project.currentStage}
+                    </Typography>
+                  </TableCell>
+                ) : (
+                  <TableCell>
+                    <Typography variant="caption">
+                      {project.startDate}
+                    </Typography>
+                  </TableCell>
+                )}
                 {/* Status */}
 
                 <TableCell>
@@ -153,16 +170,49 @@ const ProjectsTable: React.FC<Props> = ({
                     <Typography variant="caption">{project.dueDate}</Typography>
                   )}
                 </TableCell>
-                <TableCell>
-                  {project.edit && (
-                    <Typography variant="caption">{project.edit}</Typography>
-                  )}
-                </TableCell>
-                <TableCell>
-                  {project.delete && (
-                    <Typography variant="caption">{project.delete}</Typography>
-                  )}
-                </TableCell>
+                {showIcon && (
+                  <TableCell>
+                    <IconButton
+                      onClick={() => onEdit(project)}
+                      sx={{
+                        color: "primary.main",
+                        backgroundColor: "rgba(211, 47, 47, 0.08)",
+                        transition: "all 0.2s ease",
+                        bgcolor: "#e5e4e7",
+                        "&:hover": {
+                          bgcolor: "primary.main",
+                          color: "common.white",
+                          transform: "scale(1.08)",
+                          boxShadow: 2,
+                        },
+                      }}
+                    >
+                      <DriveFileRenameOutlineOutlinedIcon />
+                    </IconButton>
+                  </TableCell>
+                )}
+
+                {showIcon && (
+                  <TableCell>
+                    <IconButton
+                      aria-label="Delete"
+                      onClick={() => onDelete(project)}
+                      sx={{
+                        color: "error.main",
+                        backgroundColor: "rgba(211, 47, 47, 0.08)",
+                        transition: "all 0.2s ease-in-out",
+                        "&:hover": {
+                          backgroundColor: "error.main",
+                          color: "common.white",
+                          transform: "scale(1.08)",
+                          boxShadow: 3,
+                        },
+                      }}
+                    >
+                      <DeleteForeverOutlinedIcon />
+                    </IconButton>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

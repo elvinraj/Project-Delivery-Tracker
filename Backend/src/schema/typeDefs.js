@@ -26,8 +26,8 @@ const typeDefs = gql`
     description: String
     dueDate: String!
     mandatory: Boolean!
-    # status: DeliverableStatus!
-    status: String
+    status: DeliverableStatus!
+    # status: String
   }
 
   type Stage {
@@ -49,9 +49,13 @@ const typeDefs = gql`
     id: ID!
     name: String!
     customerName: String!
+    progress: Int
+    openRisks: Int
+    status: String
+    currentStage: String
     description: String
     startDate: String
-    targetDate: String
+    dueDate: String
     stages: [Stage]
     risks: [Risk]
   }
@@ -61,24 +65,15 @@ const typeDefs = gql`
     overdueDeliverables: Int
     projectsAtRisk: Int
   }
-
+  type DeleteResponse {
+    success: Boolean
+    message: String
+  }
   # ------------------ USER ------------------
   type User {
     id: ID!
     name: String
     email: String
-  }
-
-  # ------------------ RISK ------------------
-
-  enum Severity {
-    HIGH
-    MEDIUM
-  }
-
-  enum RiskStatus {
-    OPEN
-    CLOSED
   }
 
   # ------------------ QUERIES ------------------
@@ -103,10 +98,19 @@ const typeDefs = gql`
       customerName: String!
       description: String
       startDate: String
-      targetDate: String
+      dueDate: String
     ): Project
 
-    deleteProject(id: ID!): String
+    updateProject(
+      id: ID!
+      name: String
+      customerName: String
+      description: String
+      startDate: String
+      dueDate: String
+    ): Project
+
+    deleteProject(id: ID!): DeleteResponse
 
     addDeliverable(
       projectId: ID!
@@ -121,11 +125,17 @@ const typeDefs = gql`
       projectId: ID!
       stageId: ID!
       deliverableId: ID!
-      # status: DeliverableStatus!
-      status: String
+      status: DeliverableStatus! #  status: String
     ): Deliverable
 
     updateRiskStatus(id: ID!, status: RiskStatus!): Risk
+
+    moveDeliverable(
+      projectId: ID!
+      sourceStageId: ID!
+      destStageId: ID!
+      deliverableId: ID!
+    ): Project
   }
 `;
 

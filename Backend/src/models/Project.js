@@ -22,12 +22,26 @@ const StageSchema = new mongoose.Schema({
 });
 
 // ---------------- RISK ----------------
+// const RiskSchema = new mongoose.Schema({
+//   title: String,
+//   severity: {
+//     type: String,
+//     enum: ["HIGH", "MEDIUM"],
+//   },
+//   deliverableId: String,
+//   status: {
+//     type: String,
+//     enum: ["OPEN", "CLOSED"],
+//     default: "OPEN",
+//   },
+// });
 const RiskSchema = new mongoose.Schema({
   title: String,
   severity: {
     type: String,
     enum: ["HIGH", "MEDIUM"],
   },
+  projectId: String,
   deliverableId: String,
   status: {
     type: String,
@@ -35,7 +49,6 @@ const RiskSchema = new mongoose.Schema({
     default: "OPEN",
   },
 });
-
 // ---------------- PROJECT ----------------
 const ProjectSchema = new mongoose.Schema(
   {
@@ -43,7 +56,7 @@ const ProjectSchema = new mongoose.Schema(
     customerName: { type: String, required: true },
     description: String,
     startDate: Date,
-    targetDate: Date,
+    dueDate: Date,
 
     stages: [StageSchema],
     risks: [RiskSchema],
