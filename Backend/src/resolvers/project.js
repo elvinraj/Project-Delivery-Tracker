@@ -41,10 +41,10 @@ const getProjectStatus = (project) => {
 const getCurrentStage = (project) => {
   if (!project?.stages) return "N/A";
 
-  // ✅ STEP 1: Sort stages (VERY IMPORTANT)
+  // STEP 1: Sort stages (VERY IMPORTANT)
   const sortedStages = [...project.stages].sort((a, b) => a.order - b.order);
 
-  // ✅ STEP 2: Track deliverable → earliest stage
+  //  STEP 2: Track deliverable → earliest stage
   const deliverableStageMap = {};
 
   sortedStages.forEach((stage, index) => {
@@ -55,7 +55,7 @@ const getCurrentStage = (project) => {
     });
   });
 
-  // ✅ STEP 3: Find current stage
+  // STEP 3: Find current stage
   for (let i = 0; i < sortedStages.length; i++) {
     const stage = sortedStages[i];
 
@@ -64,7 +64,7 @@ const getCurrentStage = (project) => {
       (d) => deliverableStageMap[d.id] === i,
     );
 
-    // 👉 no valid deliverables → current stage
+    //  no valid deliverables → current stage
     if (!validDeliverables || validDeliverables.length === 0) {
       return stage.name;
     }
@@ -258,12 +258,12 @@ const resolvers = {
       return transformProject(savedProject);
     },
 
-    // 🔄 UPDATE PROJECT (CLEAN VERSION)
+    // UPDATE PROJECT (CLEAN VERSION)
     updateProject: async (
       _,
       { id, name, customerName, description, startDate, dueDate },
     ) => {
-      // ✅ validation
+      // validation
       if (startDate && dueDate && new Date(startDate) > new Date(dueDate)) {
         throw new Error("Start date cannot be after due date");
       }
@@ -312,14 +312,14 @@ const resolvers = {
       const stage = project.stages.id(stageId);
       if (!stage) throw new Error("Stage not found");
 
-      // ✅ validation
+      //  validation
       if (!name) throw new Error("Deliverable name is required");
 
       if (!dueDate || isNaN(new Date(dueDate))) {
         throw new Error("Valid dueDate is required");
       }
 
-      // ✅ optional: prevent past date
+      //  optional: prevent past date
       if (new Date(dueDate) < new Date()) {
         console.warn("Adding deliverable with past due date");
       }
@@ -331,13 +331,13 @@ const resolvers = {
         status: "NOT_STARTED",
       };
 
-      // ✅ push to stage
+      // push to stage
       stage.deliverables.push(deliverable);
 
-      // ✅ get the newly added deliverable (important)
+      // get the newly added deliverable (important)
       const newDeliverable = stage.deliverables[stage.deliverables.length - 1];
 
-      // ✅ evaluate risk immediately
+      //  evaluate risk immediately
       evaluateRisk(project, newDeliverable);
 
       await project.save();
@@ -362,20 +362,20 @@ const resolvers = {
 
       if (!deliverable) throw new Error("Deliverable not found");
 
-      // 🔥 REMOVE from source
+      //  REMOVE from source
       sourceStage.deliverables.pull(deliverableId);
 
-      // 🔥 ADD to destination
+      //  ADD to destination
       destStage.deliverables.push(deliverable);
 
-      // ✅ STATUS LOGIC
+      //  STATUS LOGIC
       if (destStage.name === "Deployment") {
         deliverable.status = "COMPLETE";
       } else {
         deliverable.status = "IN_PROGRESS";
       }
 
-      // ✅ Recalculate risk
+      //  Recalculate risk
       evaluateRisk(project, deliverable);
 
       await project.save();
