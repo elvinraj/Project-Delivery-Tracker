@@ -7,7 +7,6 @@ require("node:dns/promises").setServers(["1.1.1.1", "8.8.8.8"]);
 
 const connectDB = require("./config/db");
 const typeDefs = require("./schema/typeDefs");
-// const resolvers = require("./resolvers/user");
 const resolvers = require("./resolvers/project");
 
 const startServer = async () => {
@@ -21,8 +20,15 @@ const startServer = async () => {
 
   server.applyMiddleware({ app });
 
-  app.listen(5000, () =>
-    console.log(`Server running on http://localhost:5000${server.graphqlPath}`),
+  const PORT = process.env.PORT || 5000;
+
+  // Health check for Azure
+  app.get("/", (req, res) => {
+    res.send("API is running...");
+  });
+
+  app.listen(PORT, "0.0.0.0", () =>
+    console.log(`Server running on port ${PORT}${server.graphqlPath}`),
   );
 };
 
